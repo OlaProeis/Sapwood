@@ -1,0 +1,6 @@
+{
+  "logicalTotal": 12599823,
+  "fileCount": 100000,
+  "filesPerDirectory": 500,
+  "generator": "Generate-LargeTree.ps1"
+}

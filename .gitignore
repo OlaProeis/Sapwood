@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Generated fixture trees. Manifests and generators stay in git.
+# Rebuild with tests/fixtures/Generate-LargeTree.ps1 and Generate-FlatDir.ps1.
+tests/fixtures/large-tree/tree/
+tests/fixtures/flat-dir-scratch/
+tests/fixtures/flat-dir-5000/
+tests/fixtures/flat-dir-throughput-*/
+
+# Local fixture roots rebuilt by Setup-*.ps1.
+# The denied folder is unreadable, and junctions record an absolute path on this machine.
+tests/fixtures/enumeration/tree/denied/
+tests/fixtures/path-validation/valid-root/
+tests/fixtures/path-validation/junction-root
+tests/fixtures/path-validation/symlink-root
+tests/fixtures/reparse-cases/tree/link-junction
+tests/fixtures/reparse-policy/symlink-file.txt
+
+# Local benchmark output and operator snapshot files
+benchmark-*.json
+*.fsnap
+
+# Editor and OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.bak
+*~
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Local agent workflow and secrets. Not part of the product.
+.cursor/
+.cyclopsctl/
+prompts/
+cyclopsctl.toml
+current-handover-prompt.md
+update-handover-prompt.md
+ai-context.md
+prd.example.md
+.env
+.env.*
+*.pfx
+*.pem
+*.p12
+*.key
+*.snk
+*.cer
+
+# Local logs and coverage
+*.log
+.coverage
+.coverage.*
+htmlcov/

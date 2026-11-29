@@ -1,0 +1,22 @@
+{
+  "logicalTotal": 205,
+  "fileCount": 3,
+  "files": [
+    {
+      "relativePath": "counted/alpha.bin",
+      "logicalBytes": 80
+    },
+    {
+      "relativePath": "counted/beta.bin",
+      "logicalBytes": 120
+    },
+    {
+      "relativePath": "counted/gamma.bin",
+      "logicalBytes": 5
+    }
+  ],
+  "logicalVerificationRoot": "counted",
+  "notes": [
+    "Only files under tree/counted are included; junction target files are out of scope for this manifest."
+  ]
+}

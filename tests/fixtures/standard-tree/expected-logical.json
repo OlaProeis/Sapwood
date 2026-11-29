@@ -1,0 +1,22 @@
+{
+  "logicalTotal": 397,
+  "fileCount": 4,
+  "files": [
+    {
+      "relativePath": "a.txt",
+      "logicalBytes": 100
+    },
+    {
+      "relativePath": "hidden.txt",
+      "logicalBytes": 40
+    },
+    {
+      "relativePath": "sub/b.txt",
+      "logicalBytes": 250
+    },
+    {
+      "relativePath": "sub/nested/c.txt",
+      "logicalBytes": 7
+    }
+  ]
+}

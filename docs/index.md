@@ -1,0 +1,100 @@
+# Documentation Index
+
+> **Index rules:** This file is a documentation map only. Do not add project history, task lists, architecture overviews, or session notes. When adding docs, append a single bullet with a one-line description under the appropriate section.
+
+## Core Context
+- `README.md` - Product overview, screenshots, how to run Sapwood, and the accounting summary.
+- `docs/function-reference.md` - Every function in `Sapwood.ps1`, in script order, with a one-line role and a link to the technical note that specifies it.
+
+## Product / gates
+- `docs/allocation-feasibility.md` - M0 allocated-size spike (PRD §4): APIs evaluated, rejected interop paths, **Unavailable** ship decision, and runtime constant.
+- `docs/m0-assumptions.md` - M0 environment approval record (PRD §14): PS 7.4+/FullLanguage/STA, signing posture, Desktop Experience, dedup and DFS assumptions, primary vs secondary test tiers, ARM64 disclaimer; links allocation gate outcome.
+- `docs/usage-guide.md` - Operator launch (`pwsh -NoProfile -STA -File`), offline `POWERSHELL_UPDATECHECK` / `POWERSHELL_TELEMETRY_OPTOUT`, UNC and cancellation notes, read-only policy, and link to signing procedure.
+- `docs/manual-testing.md` - Hands-on GUI and headless checks for current features, fixture expected totals, and how to run the Pester and pytest suites.
+- `docs/signing.md` - Customer Authenticode procedure: cert requirements, `Set-AuthenticodeSignature` / `Get-AuthenticodeSignature`, thumbprint publication, AllSigned smoke test, and no runtime self-modification.
+- `docs/validation-report-template.md` - M4 validation report template: measured working set, throughput, queue high-water, OS/PS versions, and PRD reference targets.
+- `docs/prd.md` - Phase 1 product requirements: runtime contract, scanner, GUI, accounting, and acceptance tests.
+- `docs/prd-phase-2.md` - Phase 2 product requirements: index slices, age, find, extensions, snapshots, compare, and exports.
+
+## Technical Docs
+- `docs/technical/single-script-structure.md` - Root `Sapwood.ps1` layout, launch command, parameters, and PRD section map.
+- `docs/technical/preflight.md` - Host validation (PS 7.4+, FullLanguage, STA), WPF assembly load list, long-path policy hint, and test overrides.
+- `docs/technical/path-validation.md` - Scan root normalization, UNC detection, FailedBeforeStart rules, link reparse rejection, and validation test overrides.
+- `docs/technical/reparse-policy.md` - Process-ReparseMetadata per-entry link vs non-link reparse policy, record flags, issue emission, and traversal hints.
+- `docs/technical/directory-enumeration.md` - Enumerate-DirectoryStack stack traversal, explicit EnumerationOptions, yielded metadata records, and inaccessible-directory error hook.
+- `docs/technical/scan-traversal.md` - Invoke-SapwoodScanTraversal: one listing per directory, compact-model records, reparse policy, issue categories, cancellation, close-time rollup, and the inlined hot path (canonical AddFolder/AddFile path only when a reparse policy applies; reference throughput).
+- `docs/technical/scan-utc-clocks.md` - Worker scan-start/finish UTC ticks on traversal, batch Counts, terminal message, headless JSON, and UI elapsed/files/s freeze at finish tick.
+- `docs/technical/scan-age-reference.md` - Age reference from ScanStartedUtcTicks on batch Counts and UI context; traversal passes start/file UTC ticks into Add-SapwoodFolderOwnFileAggregate (not on compact model).
+- `docs/technical/age-bucketing.md` - Ingest age buckets into FolderAgeSubtreeBytes0–3/Unknown; live subtree logical bytes and file counts include own files; close rollup only propagates to the parent.
+- `docs/technical/subtree-newest-utc-ticks.md` - FolderSubtreeNewestUtcTicks max over buckets 0–3 at ingest and on close; Unknown-only or empty stays 0; UI drain sync and SubtreeNewestUtcTicks.Tests.ps1.
+- `docs/technical/extension-rollup.md` - Extension keys and worker rollup dictionaries; heap-throttle batch publish into Counts, UI Tag snapshot, headless JSON; ExtensionRollup.Tests.ps1 and ExtensionRollupPublish.Tests.ps1.
+- `docs/technical/extensions-tab.md` - Extensions tab scopes (whole scan, this folder, subtree), 100k own-file and 200k subtree gates, truncation banner, header sort; ExtensionsTab.Tests.ps1.
+- `docs/technical/age-display-ui.md` - Summary Older than 1y, Folder Details Stale/Last activity, copy-summary age line helpers, Help age policy text; AgeDisplay.Tests.ps1.
+- `docs/technical/scan-identity.md` - UI scan-start WindowsIdentity.Name on Window.Tag; summary, Help/diagnostics/CSV preamble, copy-summary and snapshot helpers; headless omits identity.
+- `docs/technical/constants-and-contracts.md` - Scan states, issue categories, file flags, queue defaults, and binary size formatting in `Sapwood.ps1`.
+- `docs/technical/compact-model.md` - Parallel `List[T]` folder/file stores, root index 0, AddFolder/AddFile APIs, and allocated-bytes sentinel.
+- `docs/technical/compact-model-slice-lists.md` - FolderOwnFileStartIndices, FolderChildFolderStartIndices, FolderChildFolderCounts, AddFolder parent counts, Copy-SapwoodCompactModelLists, and UI drain `$folderListNames` sync.
+- `docs/technical/compact-model-age-lists.md` - Age tick constants, FolderAgeSubtreeBytes0–3/Unknown parallel lists, 18-name UI drain folder sync, and AgeSubtreeBytes.Tests.ps1.
+- `docs/technical/enumerate-slice-starts.md` - Enumerate-phase slice start recording, `-OnFolderEnumerateStarted`, and worker `PendingFolders` / `OpenFolderIndex` hook wiring.
+- `docs/technical/slice-range-helpers.md` - Get-SapwoodOwnFileRange / Get-SapwoodChildFolderRange reader rule, `(start, length)` from parent-index scans, and SliceRangeHelpers.Tests.ps1.
+- `docs/technical/worker-folder-requeue.md` - Phase 2 `PendingFolders` requeue: enumerate start, open folder each batch, parent on child close; `FolderIndexUpdates` contract and tests.
+- `docs/technical/slice-requeue-acceptance.md` - PRD §15 consolidated Pester: interleaved slice invariants, cancel mid-directory partials, reader rule, requeue batches; shared fixture helpers and `test_phase2_07_slice_requeue_acceptance.py`.
+- `docs/technical/subtree-rollup.md` - Own-file aggregation and close-time subtree rollup into parent fields with typed `[long]` byte math.
+- `docs/technical/path-reconstruction.md` - Get-FolderPath/Get-FilePath parent-chain walks, root full path vs segment names, and UNC/drive join rules.
+- `docs/technical/path-resolution.md` - Resolve-SapwoodPathToFolderIndex: absolute path to folder/file indices via slice walks (no full-path maps); PathResolution.Tests.ps1 and test_phase2_11_path_resolution.py.
+- `docs/technical/allocation-capability.md` - Get-AllocationCapability gate, per-file provider scriptblock, nullable allocated accessor, folder/summary partial totals, and issue policy.
+- `docs/technical/issue-store.md` - Bounded issue sample lists, exact category count dictionary, truncation flag, and Add-SapwoodIssue APIs.
+- `docs/technical/top-files-heap.md` - Incremental top-1000 largest files via PriorityQueue min-heap, admission threshold, worker batch pre-filter, and Array.Sort snapshot indices (no Sort-Object) for UI refresh.
+- `docs/technical/scan-result-queue.md` - Bounded BlockingCollection batch queue, delta DTO, entry/byte backpressure, and cancellation-aware TryAdd.
+- `docs/technical/memory-guard.md` - MaxFileRecords and WorkingSet64 sampling, FailedPartial + ResourceLimit, traversal and batch hooks, and Invoke-SapwoodHeadlessScan for tests.
+- `docs/technical/scan-worker-runspace.md` - MTA UseNewThread worker runspace, argument-only scriptblock, batch and terminal-state queue output, and runspace disposal.
+- `docs/technical/headless-scan.md` - `-Headless` / `SAPWOOD_TEST=1` CLI, relaxed preflight, synchronous traversal, JSON summary (GUID, clocks, root age buckets, root newest write tick, extension rollup), and fixture root resolution.
+- `docs/technical/headless-snapshot-path.md` - Optional `-SnapshotPath` with explicit `-Headless`: post-traversal Write-SapwoodSnapshotFile, JSON snapshotPath/snapshotError, parent-dir requirement, silent overwrite; HeadlessSnapshotPath.Tests.ps1.
+- `docs/technical/test-fixtures.md` - Fixture packages under `tests/fixtures/`, `expected-logical.json` manifests, `Generate-LargeTree.ps1`, shared verification helpers, and optional UNC notes.
+- `docs/technical/m1-scanner-tests.md` - Pester M1 acceptance via Invoke-SapwoodHeadlessScan: manifest totals, hidden/system, reparse skip, access-denied enumeration, and Slow-tagged large-tree smoke.
+- `docs/technical/cancel-throughput-tests.md` - Generate-FlatDir.ps1 single-directory fixture and CancelThroughput.Tests.ps1 headless cancel-in-flight (5000 files, OnEntryProcessed event handshake, 5s wall, CancelledPartial).
+- `docs/technical/repeat-scan-memory-tests.md` - RepeatScan.Memory.Tests.ps1: five headless medium flat-dir scans and five UI window cycles; headless 60 MiB / UI 64 MiB min–max WorkingSet64 growth, aggressive GC sampling, and zero SapwoodScanWorker runspaces.
+- `docs/technical/performance-benchmark.md` - Invoke-PerformanceBenchmark.ps1 JSON metrics, 100k large-tree manual runs, manifest file-count guard (exit 3), reference results, CI pytest contract, RootPath dot-source and sampler-closure gotchas.
+- `docs/technical/main-window-xaml.md` - Embedded main-window XAML (`Get-SapwoodMainWindowXaml`), named controls (toolbar, tree, tabs, grids, status), DPI/font choices, and parse tests.
+- `docs/technical/ui-shell-boot.md` - Post-preflight GUI boot: `New-SapwoodMainWindow`, `Application.Run`, STA launch line, and `SAPWOOD_UI_SMOKE` automated close.
+- `docs/technical/ui-scan-smoke.md` - `SAPWOOD_AUTO_SCAN` Loaded hook, `SAPWOOD_AUTO_SCAN_RESULT` line, and `tests/M2.UiSmoke.Tests.ps1` scan-drain-complete smoke.
+- `docs/technical/ui-path-input.md` - Browse `OpenFolderDialog`, Scan pre-check via `Invoke-SapwoodValidateScanRoot`, status/issues feedback, and Pester mocks (`TestOverride.OpenFolderDialogResult`).
+- `docs/technical/recent-scan-paths.md` - In-process Recent dropdown (`RecentPathsComboBox`): Window.Tag MRU list (cap 10, ordinal-ignore-case dedupe), insert on accepted ScanStarted only, selection fills RootPathTextBox without scan; no disk persistence.
+- `docs/technical/ui-scan-state-machine.md` - PRD §10 `Get-NextScanState`, `Window.Tag` UI context, Scan/Cancel enablement, summary partial/provisional labels, discard confirm, and Cancel handler.
+- `docs/technical/scan-progress-bar.md` - Status-bar `ScanProgressBar`: indeterminate during Scanning/Cancelling, no fake percent from provisional coverage; reset Value 0 otherwise via `Update-SapwoodUiScanStatePresentation`.
+- `docs/technical/new-scan-confirm.md` - MessageBox before re-scan when terminal results are loaded, `Clear-SapwoodUiInMemoryScanResults`, ConfirmDiscardResults → Idle, and Pester test overrides.
+- `docs/technical/cancel-ux.md` - Non-blocking Cancel button, Cancelling summary/status text, drain-timer worker completion, and `CancelUx.Tests.ps1`.
+- `docs/technical/ui-worker-lifecycle.md` - UI start of the MTA scan runspace (scan id, cloned model lists, shared cancellation), cooperative cancel, and window-close `BeginStop` after 5 seconds.
+- `docs/technical/window-shutdown.md` - Window Closing prompt while scanning, 5-second wait then one BeginStop, timer and collection dispose, and blocked-SMB Help caveat.
+- `docs/technical/ui-queue-drain.md` - DispatcherTimer drain of worker batches with per-tick entry/byte budget (32768 entries), UI snapshot range copy, summary/elapsed/current directory, and ItemsSource updates only when the view changes.
+- `docs/technical/summary-panel.md` - Two-row summary grid (960px): logical hero, state, worker-clock elapsed and files/s (em dash under 1s, provisional while scanning); counts, allocated, Issues tab button, scan identity line, trimmed paths; Format-SapwoodSummaryFilesPerSecondText; Get-SapwoodSummaryPanelModel.
+- `docs/technical/folder-tree.md` - Lazy `TreeViewItem` creation, `Get-SapwoodTreeItemFolderIndex` / `Set-SapwoodTreeItemContext` on `Tag`, a 2000-child cap with overflow placeholder, and drain-tick header initialization through `Dictionary[int, TreeViewItem]`.
+- `docs/technical/tree-header-percent-bar.md` - In-place WPF tree headers (name, subtree size, 72px fill bar), drain-batch refresh via `FolderIndexUpdates`, folder tooltips (path, parent %, age buckets), and TreeHeaderVisual / TreeHeaderDrainBatch tests.
+- `docs/technical/immediate-child-folder-lookup.md` - Get-SapwoodImmediateChildFolderIndices: child-folder slice range, [Array]::Sort comparison (subtree logical desc, name ordinal asc), and tree expand consumer.
+- `docs/technical/grid-materialization.md` - Folder Details grid: slice-range iteration for child folders and own files, hashtable rows, logical-desc/name-asc sort, signature-based ItemsSource refresh (no ICollectionView).
+- `docs/technical/grid-detail-columns.md` - Folder Details and Largest Files columns (Modified, Stale, Last activity, counts, flags, status); local-time formatter from UTC ticks.
+- `docs/technical/grid-allocated-column.md` - Allocated column collapse/tooltip when capability is Unavailable; visible column and blank unknown cells when Available; summary strip and grid bindings.
+- `docs/technical/largest-files-view.md` - Largest Files tab: heap snapshot indices to grid rows via Get-FilePath, provisional tab/percent labels while scanning, lazy refresh on tab selection and drain.
+- `docs/technical/issues-view.md` - Issues tab: bounded sample grid, SummaryIssuesText category counts, truncation banner, full-path detail panel, and Get-SapwoodIssuesUiModel.
+- `docs/technical/help-about.md` - Help/About tab: phase 1 policy template plus phase 2 UI copy (own/subtree, Find, snapshots, -SnapshotPath), runtime capability, identity, and age policy on HelpAboutTextBlock.
+- `docs/technical/main-window-keyboard-shortcuts.md` - Main window PreviewKeyDown map (F5/Esc/Ctrl+F/E/T/Shift+C), button enablement, focus guard, FindTextBox guard, and Help/About listing.
+- `docs/technical/diagnostics-dump.md` - Help/About Save diagnostics text: preflight, capability, scan state, scan-results snapshot (clocks, files/s, root age buckets, caps); queue and memory; no scanned paths; test overrides.
+- `docs/technical/explorer-launcher.md` - Start-ExplorerReveal and ProcessStartInfo ArgumentList builder, /select file reveal, parent-folder fallback, and MAX_PATH Copy Path error.
+- `docs/technical/path-action-toolbar.md` - Status-bar Open in Explorer and Copy Path: PathActionPath context, selection from tree/grids, clipboard helper, and Start-ExplorerReveal wiring.
+- `docs/technical/copy-list-action.md` - Status-bar Copy list: active grid selected-or-all paths in grid order, 100-path cap with status text, Help/About disabled, Set-SapwoodClipboardText; CopyList.Tests.ps1.
+- `docs/technical/copy-summary-action.md` - Status-bar Copy summary: Build-SapwoodCopySummaryText ticket block (root-only path), CSV-export enablement, issue breakdown, age/identity lines; CopySummary.Tests.ps1.
+- `docs/technical/show-in-tree.md` - Status-bar Show in tree: ancestor expand via Expand-SapwoodFolderTreeItem, capped-out child insert, enablement from tree/grids (including Issues path resolution), Folder Details file-row select, and unresolved-path status text; IssuesShowInTree.Tests.ps1 and test_phase2_15_issues_show_in_tree.py.
+- `docs/technical/grid-navigation.md` - Grid double-click/Enter: Folder Details (folder vs file), Issues (path resolve), Largest Files (Explorer only), Find/Top Folders; GridNavigation.Tests.ps1 and test_phase2_51_largest_files_grid_navigation.py.
+- `docs/technical/datagrid-header-sort.md` - Header-click sort for Folder Details, Largest Files, Issues, Extensions, Find, Top Folders, and Compare: handled Sorting, SortMemberPath keys, persisted direction until scan reset, ItemsSource reassignment; DataGridSort.Tests.ps1.
+- `docs/technical/find-tab.md` - Find box and tab: name substring search, cap and provisional header; row path actions, grid activate (tree vs Explorer), and CurrentView:Find CSV with term/cap preamble; FindTab.Tests.ps1 and test_phase2_39_find_row_actions.py.
+- `docs/technical/keywords-tab.md` - Keywords tab: keyword list box and file load, one-pass ordinal ignore-case name match (regex pre-filter, no file contents), per-keyword summary with filter, Name match / Hotspot folder ranking, capped file list, row actions, `CurrentView:Keywords` CSV, and headless `-KeywordFile` JSON block; KeywordsTab.Tests.ps1 and test_phase2_52_keywords.py.
+- `docs/technical/top-folders-tab.md` - Top Folders tab: own-size, own-files, and Empty scopes, 1000-row cap, open-folder exclusion while scanning, Refresh (not per drain), header sort, tree select on double-click/Enter, and CurrentView:TopFolders CSV; TopFolders.Tests.ps1 and test_phase2_41_top_folders_csv_export.py.
+- `docs/technical/csv-export-format.md` - Format-CsvCell formula-safe RFC quoting, Write-CsvFile UTF-8 BOM/CRLF, ISO8601 export timestamps, and metadata comment preamble.
+- `docs/technical/snapshot-file.md` - Snapshot .fsnap writer and Read-SapwoodSnapshotFile: UTF-8 BOM CRLF, RFC 4180 quoting without formula prefix, preamble plus folder and extension tables, strict version and column errors.
+- `docs/technical/snapshot-save-gui.md` - Help/About Save snapshot: UI-thread model and extension rollup capture, SaveFileDialog, partial marking, Write-SapwoodSnapshotFile wiring; SnapshotSaveGui.Tests.ps1.
+- `docs/technical/compare-snapshots.md` - Compare snapshots window: folder and extension delta grids, baseline/current sides (snapshot Extensions or current-scan rollup), Show unchanged filter, Compare Export CSV (`CurrentView:Compare`, `# CompareIncludeUnchanged`), header sort on both grids; CompareSnapshots.Tests.ps1 and test_phase2_47_compare_extensions.py.
+- `docs/technical/csv-export-integration.md` - Export CSV button: SaveFileDialog, overwrite confirm, UI snapshot at click, **`Add-SapwoodCsvExportScanSessionFieldsFromWindow`** (main + compare owner) for **`# ScanIdentity` / UTC clock preamble**, tab-scoped rows, **FolderTotals** age/last-activity columns, compare export, and test overrides.
+- `docs/technical/selected-subtree-export.md` - Status-bar Export subtree: SelectedSubtree CSV of the selected folder and descendants via child-folder ranges, forward full paths, folder-totals columns plus own bytes/files, preamble path and folder count.
+- `docs/technical/compliance-static.md` - Pester text scan of `Sapwood.ps1` for forbidden compilation/module/network/native patterns and WPF assembly allowlist; optional runtime PSModulePath notes in `tests/README.md`.
+- `docs/technical/phase2-regression-gate.md` - End-of-phase gate: static compliance entry points, Sort-Object hot-path regressions, PRD §15 slice/requeue pytest, full `python -m pytest`, and repeat-scan UI working-set budget notes.
+- `docs/technical/signing-allsigned-tests.md` - Windows-only Pester AllSigned integration: self-signed test cert, temp signed copy, `pwsh -ExecutionPolicy AllSigned -Headless`, and cautious cert-store cleanup in `tests/Signing.Tests.ps1`.

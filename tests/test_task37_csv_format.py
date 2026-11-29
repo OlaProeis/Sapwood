@@ -1,0 +1,85 @@
+"""Task 37: CSV escaping, formula-safe cells, and UTF-8 BOM writer."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "Sapwood.ps1"
+PESTER_TESTS = ROOT / "tests" / "CsvFormat.Tests.ps1"
+
+
+def _resolve_powershell(min_major: int = 7, min_minor: int = 4) -> Path | None:
+    candidates = (
+        shutil.which("pwsh"),
+        os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "PowerShell", "7", "pwsh.exe"),
+    )
+    for candidate in candidates:
+        if not candidate:
+            continue
+        path = Path(candidate)
+        if not path.is_file():
+            continue
+        version_cmd = (
+            f"$v = $PSVersionTable.PSVersion; "
+            f"if ($v.Major -gt {min_major} -or "
+            f"($v.Major -eq {min_major} -and $v.Minor -ge {min_minor})) {{ exit 0 }} "
+            "else { exit 1 }"
+        )
+        probe = subprocess.run(
+            [str(path), "-NoProfile", "-Command", version_cmd],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        if probe.returncode == 0:
+            return path
+    return None
+
+
+@pytest.fixture(scope="module")
+def script_text() -> str:
+    assert SCRIPT.is_file(), f"Missing script at {SCRIPT}"
+    return SCRIPT.read_text(encoding="utf-8")
+
+
+def test_csv_format_contract(script_text: str):
+    export_start = script_text.index("# Section: export")
+    export_end = script_text.index("# Section: shutdown")
+    export_body = script_text[export_start:export_end]
+    assert "function Format-CsvCell" in export_body
+    assert "function Write-CsvFile" in export_body
+    assert "function Format-SapwoodCsvTimestampFromUtcTicks" in export_body
+    assert "function New-SapwoodCsvExportMetadataCommentLines" in export_body
+
+
+def test_pester_csv_format_suite():
+    ps = _resolve_powershell()
+    if ps is None:
+        pytest.skip("PowerShell 7.4+ (pwsh) is required for CSV format tests")
+
+    assert PESTER_TESTS.is_file()
+    result = subprocess.run(
+        [
+            str(ps),
+            "-NoProfile",
+            "-Command",
+            (
+                f"$r = Invoke-Pester -Path '{PESTER_TESTS.as_posix()}' -PassThru; "
+                "exit $r.FailedCount"
+            ),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=180,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

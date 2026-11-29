@@ -1,0 +1,72 @@
+"""Phase 2 task 45: headless -SnapshotPath optional switch."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+PESTER_TESTS = ROOT / "tests" / "HeadlessSnapshotPath.Tests.ps1"
+
+
+def _resolve_powershell(min_major: int = 7, min_minor: int = 4) -> Path | None:
+    candidates = (
+        shutil.which("pwsh"),
+        os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "PowerShell", "7", "pwsh.exe"),
+    )
+    for candidate in candidates:
+        if not candidate:
+            continue
+        path = Path(candidate)
+        if not path.is_file():
+            continue
+        version_cmd = (
+            f"$v = $PSVersionTable.PSVersion; "
+            f"if ($v.Major -gt {min_major} -or "
+            f"($v.Major -eq {min_major} -and $v.Minor -ge {min_minor})) {{ exit 0 }} "
+            "else { exit 1 }"
+        )
+        probe = subprocess.run(
+            [str(path), "-NoProfile", "-Command", version_cmd],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        if probe.returncode == 0:
+            return path
+    return None
+
+
+@pytest.fixture(scope="module")
+def pwsh() -> Path:
+    ps = _resolve_powershell()
+    if ps is None:
+        pytest.skip("PowerShell 7.4+ (pwsh) is required for headless snapshot path tests")
+    return ps
+
+
+def test_pester_headless_snapshot_path_suite(pwsh: Path) -> None:
+    assert PESTER_TESTS.is_file()
+    result = subprocess.run(
+        [
+            str(pwsh),
+            "-NoProfile",
+            "-Command",
+            (
+                f"$r = Invoke-Pester -Path '{PESTER_TESTS.as_posix()}' -PassThru; "
+                "if ($r.FailedCount -gt 0) { exit 1 } else { exit 0 }"
+            ),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=900,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

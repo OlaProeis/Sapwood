@@ -1,0 +1,11 @@
+# Sapwood CSV export
+# AllocationCapability: Unavailable
+# PartialResults: false
+# AccountingPolicy: Logical size is filesystem length; allocated values appear only when allocation capability is Available and known per file (unknown values omitted, never inferred from logical size).
+# ScanId: 11111111-1111-1111-1111-111111111111
+# RootPath: C:\ExportFixture
+# ScanState: Completed
+# ExportScope: CurrentView:FolderDetails;Folder=C:\ExportFixture
+
+EntryType,Path,LogicalBytes,AllocatedBytes,RootPercent,Modified,Files,Subfolders,CompressedSparseCount,Flags,Status
+File,C:\ExportFixture\sample.txt,2048,,100.0,,,,,,

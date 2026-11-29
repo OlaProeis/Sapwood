@@ -1,0 +1,22 @@
+{
+  "logicalTotal": 118,
+  "fileCount": 4,
+  "files": [
+    {
+      "relativePath": "visible.txt",
+      "logicalBytes": 12
+    },
+    {
+      "relativePath": "hidden.dat",
+      "logicalBytes": 33
+    },
+    {
+      "relativePath": "systemdir/inside.sys",
+      "logicalBytes": 64
+    },
+    {
+      "relativePath": "nested/deep/leaf.bin",
+      "logicalBytes": 9
+    }
+  ]
+}
